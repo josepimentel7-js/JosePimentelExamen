@@ -1,0 +1,92 @@
+JOSE ELIO PIMENTEL GARCÍA 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Promesas y Eventos</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .seccion { margin-bottom: 30px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
+    button { margin: 5px; padding: 8px 12px; cursor: pointer; }
+    #resultado1, #resultado2 { margin-top: 10px; font-weight: bold; color: darkblue; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas con Promesas y Eventos</h1>
+
+  <!-- ================== 1. PROMESAS ================== -->
+  <div class="seccion">
+    <h2>Simulación de Request con Promesas</h2>
+    <button onclick="probarRequest(true)">Probar servicio OK</button>
+    <button onclick="probarRequest(false)">Probar servicio con error</button>
+    <div id="resultado1"></div>
+  </div>
+
+  <!-- ================== 2. EVENTOS ================== -->
+  <div class="seccion">
+    <h2>Implementación de Eventos Personalizados</h2>
+    <button onclick="registrarEvento()">Registrar Listener</button>
+    <button onclick="dispararEvento()">Disparar Evento</button>
+    <div id="resultado2"></div>
+  </div>
+
+  <script>
+    // ================== 1. PROMESAS ==================
+    function myMethod(responder) {
+      let servicio = new Promise((resolve, reject) => {
+        setTimeout(() => {
+          if (responder) {
+            resolve("Esta es la respuesta del servicio");
+          } else {
+            reject("Error el servicio no está disponible");
+          }
+        }, Math.random() * 10000); // tiempo aleatorio entre 0 y 10s
+      });
+
+      let timeout = new Promise((_, reject) => {
+        setTimeout(() => {
+          reject("Error: el servicio no funciona (timeout 12s)");
+        }, 12000);
+      });
+
+      return Promise.race([servicio, timeout]);
+    }
+
+    function probarRequest(flag) {
+      document.getElementById("resultado1").innerHTML = "Esperando respuesta...";
+      myMethod(flag)
+        .then(res => document.getElementById("resultado1").innerHTML = res)
+        .catch(err => document.getElementById("resultado1").innerHTML = err);
+    }
+
+    // ================== 2. EVENTOS ==================
+    var misEventos = {};
+
+    function myAddEventListener(nombreEvento, callback) {
+      if (!misEventos[nombreEvento]) {
+        misEventos[nombreEvento] = [];
+      }
+      misEventos[nombreEvento].push(callback);
+    }
+
+    function myDispatchEvent(nombreEvento, payload) {
+      if (misEventos[nombreEvento]) {
+        misEventos[nombreEvento].forEach(cb => cb(payload));
+      }
+    }
+
+    // Botones de prueba
+    function registrarEvento() {
+      myAddEventListener('my-event', ({data}) => {
+        document.getElementById("resultado2").innerHTML =
+          "Hola mi nombre es " + data.name + " " + data.last;
+      });
+      document.getElementById("resultado2").innerHTML = "Listener registrado ✅";
+    }
+
+    function dispararEvento() {
+      myDispatchEvent('my-event', {data: {name: 'Jose', last: 'Pimentel'}});
+    }
+  </script>
+</body>
+</html>
